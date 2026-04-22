@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PQRS — Alcaldía Municipal de Pulí, Cundinamarca</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ══ LOGIN ══════════════════════════════════════════ -->
+<div id="login-screen" class="login-screen">
+  <div class="login-bg"></div>
+  <div class="login-card">
+    <div class="login-header">
+      <img src="escudo.png" alt="Escudo Alcaldía de Pulí" class="login-escudo" onerror="this.style.display='none'">
+      <h1 class="login-title">Alcaldía Municipal de Pulí</h1>
+      <p class="login-sub">Cundinamarca — Sistema PQRS</p>
+    </div>
+    <div class="login-tabs">
+      <button class="ltab active" onclick="switchTab('login')">Funcionarios</button>
+      <button class="ltab" onclick="switchTab('consulta')">Consulta ciudadana</button>
+    </div>
+
+    <!-- Tab login funcionarios -->
+    <div id="tab-login" class="login-body">
+      <div class="form-group">
+        <label class="form-label">Correo institucional</label>
+        <input type="email" id="login-email" class="form-input" placeholder="correo@puli-cundinamarca.gov.co">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input type="password" id="login-pass" class="form-input" placeholder="••••••••">
+      </div>
+      <div id="login-error" class="login-error hidden">Credenciales incorrectas.</div>
+      <button class="btn-login" onclick="doLogin()">Ingresar al sistema</button>
+    </div>
+
+    <!-- Tab consulta pública ciudadana -->
+    <div id="tab-consulta" class="login-body hidden">
+      <p style="font-size:13px;color:var(--gris-600);margin-bottom:16px;text-align:center">Consulte el estado de su solicitud con el número de radicado</p>
+      <div class="form-group">
+        <label class="form-label">Número de radicado</label>
+        <input type="text" id="consulta-radicado" class="form-input" placeholder="Ej: PQ-2026-00001" style="text-transform:uppercase;letter-spacing:1px">
+      </div>
+      <div id="consulta-error" class="login-error hidden">Radicado no encontrado. Verifique el número.</div>
+      <button class="btn-login" style="background:linear-gradient(135deg,var(--verde) 0%,var(--verde-oscuro) 100%)" onclick="consultarRadicado()">Consultar estado</button>
+      <div id="consulta-resultado" class="hidden" style="margin-top:16px"></div>
+    </div>
+  </div>
+  <div class="login-footer">Ley 1755 de 2015 · Derechos de Petición · PQUR · Acción de Tutela</div>
+</div>
+
+<!-- ══ APP PRINCIPAL ══════════════════════════════════ -->
+<div id="app" class="app hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <img src="escudo.png" alt="Escudo" class="sidebar-escudo" onerror="this.style.display='none'">
+      <div class="sidebar-titles">
+        <div class="sidebar-muni">Alcaldía de Pulí</div>
+        <div class="sidebar-dep">Cundinamarca</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="main-nav">
+      <div class="nav-section-title">Principal</div>
+      <a class="nav-item active" data-view="dashboard" href="#">
+        <svg class="nav-icon" viewBox="0 0 20 20"><rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="7" height="7" rx="1"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" data-view="solicitudes" href="#">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path d="M4 4h12v2H4zM4 9h12v2H4zM4 14h8v2H4z"/></svg>
+        Solicitudes
+      </a>
+      <a class="nav-item admin-only" data-view="nueva" href="#" id="nav-nueva">
+        <svg class="nav-icon" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v8M6 10h8"/></svg>
+        Nueva solicitud
+      </a>
+      <div class="nav-section-title admin-only">Administración</div>
+      <a class="nav-item admin-only" data-view="usuarios" href="#">
+        <svg class="nav-icon" viewBox="0 0 20 20"><circle cx="8" cy="7" r="3"/><path d="M2 17c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="15" cy="7" r="2.5"/><path d="M15 12c2.2 0 4 1.8 4 4"/></svg>
+        Usuarios
+      </a>
+      <a class="nav-item admin-only" data-view="tipos" href="#">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path d="M3 5h14M3 10h10M3 15h7"/></svg>
+        Tipos de solicitud
+      </a>
+      <div class="nav-section-title admin-only">Reportes</div>
+      <a class="nav-item admin-only" data-view="reportes" href="#">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path d="M4 3h8l4 4v10H4zM12 3v4h4M7 10h6M7 13h4"/></svg>
+        Exportar PDF
+      </a>
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-nombre">Cargando...</div>
+        <div class="user-role" id="sidebar-rol">—</div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()" title="Cerrar sesión">
+        <svg viewBox="0 0 20 20" width="16" height="16"><path d="M13 3h4v14h-4M9 14l4-4-4-4M13 10H5"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2 class="page-title" id="page-title">Dashboard</h2>
+        <div class="breadcrumb" id="breadcrumb">Inicio / Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="fecha-hoy" id="fecha-hoy"></div>
+        <button class="btn-primary admin-only" onclick="showView('nueva')" id="btn-nueva">
+          <svg viewBox="0 0 20 20" width="14" height="14" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M10 3v14M3 10h14"/></svg>
+          Nueva solicitud
+        </button>
+      </div>
+    </header>
+    <div class="content-area" id="content-area">
+      <div class="empty-state"><div class="empty-state-icon">⏳</div><div class="empty-state-text">Cargando...</div></div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hidden" id="toast"></div>
+
+<!-- FOOTER DESARROLLADOR -->
+<footer class="dev-footer">
+  Sistema PQRS — Alcaldía Municipal de Pulí, Cundinamarca &nbsp;|&nbsp;
+  Desarrollado por: <strong>Andres Mauricio Araujo Cortes</strong> &nbsp;·&nbsp; amac097@gmail.com &nbsp;·&nbsp; Colombia 2026
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
