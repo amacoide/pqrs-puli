@@ -1,12 +1,7 @@
 const nodemailer = require('nodemailer');
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS
-  }
-});
+const sgMail = require('@sendgrid/mail');
+sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 const BASE_STYLE = `
   font-family: 'Segoe UI', Arial, sans-serif;
@@ -160,18 +155,16 @@ async function enviarRespuestaCiudadano({ solicitud, tipo, adjuntoBase64, adjunt
 
 async function enviar({ to, subject, html, attachments = [] }) {
   try {
-    const info = await transporter.sendMail({
+    await sgMail.send({
       from: process.env.SMTP_FROM,
-      to: Array.isArray(to) ? to.join(', ') : to,
+      to: Array.isArray(to) ? to : [to],
       subject,
-      html,
-      attachments
+      html
     });
-    return { ok: true, messageId: info.messageId };
+    return { ok: true };
   } catch (err) {
     console.error('Error enviando correo:', err.message);
     return { ok: false, error: err.message };
   }
 }
-
 module.exports = { enviarNotificacionNuevaSolicitud, enviarRecordatorio, enviarConfirmacionCiudadano, enviarRespuestaCiudadano };
